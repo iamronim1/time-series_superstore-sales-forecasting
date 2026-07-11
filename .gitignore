@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.env
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Data (large raw files — download instructions in README)
+data/raw/*.xls
+data/raw/*.xlsx
+
+# OS
+.DS_Store
+Thumbs.db
+
+# SAS work files
+*.log
+*.lst
+*.sas7bdat
+*.sas7bndx
+
+# IDE
+.vscode/
+.idea/

@@ -1,0 +1,211 @@
+---
+title: "Time Series Project"
+author: "Md Raisul Islam Roni"
+output: word_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# **Purpose of Analysis**
+
+One of the most important aspects of any business is to determine how much sales the business needs to make to stay profitable and consequently stay in business. One of the ways a business or company can keep track of their sales is by using data with time variables, which tracks when the business is making sales. Data with a time association can provide vital information such as the year to year trend in sales or business, whether the business more stock or more sales executives at certain times of the year, indicating seasonality as well as cyclicality. The Superstore Sales data provides us the opportunity to answer these questions providing information across four years.
+
+The purpose of this analysis is to find if there is any trend in the overall business among these years, if the business increases at certain times of the year, or if the business happens completely at random. We also answer the question of what the sales figure would be in the coming year if these businesses continue operating as they are now. Therefore, after this project, we will be able to tell are these businesses going to be operational in coming year.
+
+# Description of Data:
+
+The Superstore Sales data set contains the sales details of 3 product categories: Furniture, Office Supplies, and Technology. This is a time series data of sales of these goods taken over 4 years from the year 2014 till 2017. The original raw data has 9995 and 21 column.
+
+Here are few important column from raw data:
+
+Order Id: Represents the Id for every product
+
+Order Data: Represents when the product was ordered
+
+Ship Date: Represents when the product was delivered
+
+Sales: Represents how much sale of product was done in particular region
+
+Quantity: Represents how many of same product were purchased.
+
+Discount: Represents discount assigned to product
+
+Profit: Represents profit earned from the order Returned
+
+The data was then condensed into two columns: Order_Date, which is the first date of each month the order took place, and Average_Sales, which indicates the average sales of that month. The new condensed data frame has 48 observations of sales over a 4-year period (see appendix).
+
+# **Proposed Analysis**
+
+First, we'll plot the time series using sgplot, which will clearly label the sales of distinct months and provide a general overview of the time series. This includes checking for any trends in our data and whether it exhibits cyclicality or repeats itself after a time interval, indicating seasonality. This step is important to ensure our time series is stationary, meaning its statistical properties such as mean, variance, and covariance are constant over time, a prerequisite for model building. We also need to look for signs of increasing variability, variance, and skewness in our data. If any of these exist, we may need to apply a transformation. However, since the variance in sales figures doesn't change drastically, a transformation is most likely unnecessary. Using proc arima, we will also examine the time plot and additional elements crucial for model building, such as ACF, PACF, and autocorrelation at different lags and their significance levels.
+
+If we identify any trends, we will apply differencing, starting with an order of one and observing the time plot as well as the ACF and PACF to see if the trend persists. We will progressively increase the differencing order until no visible trend remains, and we must keep track of the differencing order for model building. After removing the overall trend, we will attempt to eliminate any seasonal or cyclic patterns by applying differencing of a multiple of 12.
+
+Once both the trend and seasonal patterns are removed, making the time series stationary, we can proceed with model building. We will analyze the ACF and PACF plots of the time series to select a model, such as Autoregressive (AR), Moving Average (MA), Autoregressive Moving Average (ARMA), Autoregressive Integrated Moving Average (ARIMA), or Seasonal Autoregressive Integrated Moving-Average (SARIMA). We will choose an AR model of order p if the ACF shows exponential decay or a damped sine wave and the PACF cuts off after lag p. Conversely, an MA model of order q will be chosen if the ACF cuts off after lag q and the PACF shows exponential decay or a damped sine wave. If the ACF and PACF tail off after lags q-p and p-q respectively, an ARMA model is appropriate. For non-stationary series, which are made stationary through differencing, an ARIMA model, denoted by ARIMA(p,d,q), is used. A SARIMA model, denoted as SARIMA(p, d, q)(P, D, Q)s, extends ARIMA to include seasonality and is chosen if significant spikes are observed in the ACF and PACF at multiples of 12.
+
+Next, we will ensure the goodness of model fit using various statistical methods. We'll examine the correlation table of residuals to ensure they don't follow any patterns, apply the Durbin-Watson test to check residual correlation, and look at the ACF and PACF of residuals at different lags to ensure they are white noise. We will also assess linearity using the Q-Q plot and tests such as Kolmogorov-Smirnov and Anderson-Darling.
+
+Then, using proc ARIMA, we will forecast the model, using a lead of 12 months for the next year. We will also display the average sales forecast within a 95 percent confidence interval. Finally, we will plot the forecast using two different techniques.
+
+# **Analysis Results**
+
+The time series plot reveals a clear upward trend and some cyclic patterns. Notably, there's no high variability in variance or skewness, so no transformation of the data is needed. The autocorrelation table indicates autocorrelation at lag 24 and beyond (see Appendix). Both the ACF and PACF are within acceptable confidence intervals. Considering these aspects, we applied first-order differencing. Subsequent plots show the trend has been removed, though cyclic or seasonal patterns and significant autocorrelation remain after lag 12, prompting us to apply twelfth-order differencing. The autocorrelation table now shows no autocorrelation, and cyclic patterns are stable, indicating that the time series is now fairly stationary and ready for modeling.
+
+The proc ARIMA analysis suggests an MA(1) process, as indicated by the ACF cutting off after lag 1, and an AR(1) process suggested by the PACF also cutting off after lag 1. There are no significant spikes at seasonal lags, thus P=0 and Q=0. The data required differencing of orders 1 and 12 to achieve stationarity. Based on these findings, we chose the SARIMA (1,1,1)(0,1,0)[12] model.
+
+The autocorrelation table for residuals shows no autocorrelation, as the p-values for all lags exceed the significance level 𝛼 = 0.05, supporting the hypothesis that the residuals are random and follow a white noise process. The Durbin-Watson test yields a statistic around 2 for all three orders, suggesting no strong evidence of first-order autocorrelation. The p-values for both Durbin-Watson tests exceed the 0.05 significance level, indicating no significant positive or negative autocorrelation.
+
+ACF and PACF coefficients for residuals at different lags also fall within the confidence intervals, implying no significant autocorrelation among residuals.
+
+Examining the normality of residuals, the distribution closely follows the expected normal distribution. The Q-Q plot shows residuals aligning with theoretical quantiles, except at the tails. Kolmogorov-Smirnov and Anderson-Darling tests confirm the residuals' adherence to a normal distribution, with all p-values above 𝛼 = 0.05, indicating no reason to reject the null hypothesis of normality.
+
+Forecasting the next 12 months, the average sales are predicted as follows: 392.9727 in January, 546.0888 in February, 565.9724 in March, 475.1083 in April, 700.1895 in May, 848.3590 in June, 584.4253 in July, 879.7826 in August, 1231.4093 in September, 897.2635 in October, 1299.7185 in November, and 1278.1994 in December. The forecast plot suggests an increasing trend, indicating that average sales of furniture will likely rise, which should enable the business to continue operating successfully.
+
+# **References**
+
+Tableau Community. [Sample - Superstore Sales (Excel).xls (tableau.com)](https://community.tableau.com/s/question/0D54T00000CWeX8SAL/sample-superstore-sales-excelxls)
+
+# Appendix
+
+![](images/clipboard-3429859995.png)
+
+![](images/clipboard-503369160.png)
+
+![](images/clipboard-2550269883.png)
+
+![](images/clipboard-3167633560.png)
+
+![](images/clipboard-924669210.png)
+
+![](images/clipboard-2364942541.png)
+
+![![](images/clipboard-1345058534.png)](images/clipboard-37855876.png)
+
+![](images/clipboard-2473163291.png)
+
+![](images/clipboard-1995406362.png)
+
+![](images/clipboard-2580073878.png)
+
+![](images/clipboard-1179723402.png)
+
+![](images/clipboard-1123761457.png)
+
+![](images/clipboard-4135646292.png)
+
+![](images/clipboard-2821163557.png)
+
+![](images/clipboard-1760977615.png)
+
+![](images/clipboard-1063331057.png)
+
+![](images/clipboard-2138969122.png)
+
+![](images/clipboard-2091871833.png)
+
+![](images/clipboard-2497334335.png)
+
+![](images/clipboard-2107965596.png)
+
+![](images/clipboard-615918104.png)
+
+![![](images/clipboard-1844106976.png)](images/clipboard-564907185.png)
+
+Accompaning SAS code:
+
+```         
+* Importing data from a CSV file;
+proc import datafile='/home/u63748890/Project/Super_Stores_Sales.csv'
+    out=furniture /* Name */
+    dbms=csv replace;
+run;
+
+/* Display the dataset */
+proc print data=furniture(obs=10);
+run;
+
+proc sgplot data=furniture;
+series x=Order_Date y=Average_Sales / name='Sales'; 
+title "Time Plot for Furniture Sales";
+xaxis label="Order_Date";
+yaxis label="Sales"; 
+run;
+
+proc arima data=furniture plots(unpack)=series(all);
+identify var=Average_Sales nlag=50;
+run;
+
+data fd;
+set furniture;
+diff1=dif(Average_Sales);
+run;
+
+proc print data=fd(obs=10);
+run;
+
+proc sgplot data=fd;
+series x=Order_Date y=diff1;
+xaxis label="Order_Date";
+yaxis label="Sales DF!";
+run;
+
+
+proc arima data=fd plots(unpack)=series(all);
+identify var=diff1 nlag=50;
+run;
+
+data fd1;
+set fd;
+diff12=dif12(diff1);
+run;
+
+proc print data=fd1(obs=10);
+run;
+
+proc arima data=fd1 plots(unpack)=series(all);
+identify var=diff12 nlag=48;
+run;
+
+PROC ARIMA data=furniture;
+identify var=Average_Sales(1,12);
+estimate p=(1)(0) q=(1)(0) method=ml   noconstant ;  /*  ML Estimate */
+forecast printall lead=0 id=date  out=forecast; /* Getting the residuals */
+run;   quit;
+
+* Durrbin-Watsot Test ;
+
+proc autoreg data=forecast ;
+model residual= /  DW=3 DWprob  ; run;
+
+* Test Of Normality;
+
+proc univariate data=forecast;
+var residual;
+histogram /cfill=blue normal(color=red );  run;
+
+
+
+
+PROC ARIMA DATA=furniture;
+identify var=Average_Sales(1,12) ;
+estimate p=(1)(0) q=(1)(0)  method=ml   noconstant ; 
+forecast printall lead=12 id=Order_Date interval=month  out=forecast;
+run;   quit;
+
+
+
+
+goptions reset=all;
+title " SARIMA forecasting for Average Sales ";
+AXIS1 LABEL=(ANGLE=90 r=0);
+symbol1 i=j l=1 w=1 v=none; /* for _type_=ACTUAL */
+symbol2 i=j l=1 w=1 v=none h=.2; /* for _type_=FORECAST */
+symbol3 i=j l=1 w=1 v=none h=.2; /* for _type_=L95 */
+symbol4 i=j l=1 w=1 v=none h=.2; /* for _type_=U95 */
+symbol5 i=j l=1 w=1 v=none h=.2; /* for _type_=residual */
+Legend1 LABEL=NONE FRAME VALUE=( 'Forecast' 'Original' 'Lower bound forecast' 'Upper bound forecast') shape=symbol(5, .25);
+proc gplot data=forecast;
+plot (forecast Average_Sales L95 U95) * date / overlay vminor=0 hminor=0 legend=Legend1 VAXIS=AXIS1 href='01DEC1960'd;
+run; quit;
+```

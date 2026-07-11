@@ -1,0 +1,10 @@
+# Python dependencies (data preprocessing & visualisation)
+pandas>=2.0.0
+numpy>=1.24.0
+matplotlib>=3.7.0
+xlrd>=2.0.1          # required for .xls reading via pandas
+openpyxl>=3.1.0
+statsmodels>=0.14.0  # optional: for ACF/PACF plots in Python
+
+# SARIMA modelling is performed in SAS (see src/sarima_forecasting.sas)
+# SAS 9.4+ with ETS module required to run the SAS script
